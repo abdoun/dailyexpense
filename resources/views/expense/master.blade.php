@@ -4,7 +4,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
-    <title>{{ trans('home.THESAURUS') }}</title>
+    <title>Daily Expense</title>
 	<link rel="icon" type="image/x-icon" href="{{ asset('/favicon.ico') }}">
     <!-- Bootstrap -->
 	<link rel="stylesheet" href="{{ asset('/css/app.css') }}">
@@ -68,7 +68,7 @@
 				@yield('content',trans('home.home_content'))
 			</div>
 			@section('footer')
-				<div class="col-xs-12" style="padding:0;text-align:center">Mikrobeta</div>
+				<div class="col-xs-12" style="padding:0;text-align:center">ِDaily Expense</div>
 			@show
 		</div>
 		

@@ -40,7 +40,7 @@
 @else
 <div class="row">
 		<div class="col-xs-12">
-		<br />
+		<div class="glyphicon glyphicon-plus" data-toggle="modal" data-target="#transactions_edit_modal" style="color:#008000;cursor:pointer;" aria-hidden="true" onclick="$.get('{{ asset('expense/edittransactions') }}/new',function(data){$('#transactions_edit_modal_').html(data);} );"></div>
 		<div class="alert alert-danger" role="alert">{{trans('expense.no_record')}}
 			<button type="button" class="close" data-dismiss="alert" aria-label="Close">
 				<span aria-hidden="true">&times;</span>
