@@ -88,7 +88,7 @@
 			  </div>
 			</nav>
         @show
-		<div class="alert alert-info alert-dismissible" role="note" style="margin-bottom:0">
+		<div id="privacy-banner" class="alert alert-info alert-dismissible" role="note" style="margin-bottom:0">
 			<button type="button" class="close" data-dismiss="alert" aria-label="{{ trans('privacy.close') }}"><span aria-hidden="true">&times;</span></button>
 			{{ trans('privacy.banner') }}
 			<a href="{{ asset('pages/privacy') }}">{{ trans('privacy.privacy_notes') }}</a>
@@ -115,5 +115,23 @@
     </div>
     <script src="{{ asset('/js/jquery.min.js') }}"></script>
     <script src="{{ asset('/js/bootstrap.min.js') }}"></script>
+    <script>
+    $(function () {
+        var cookieName = 'privacy_banner_dismissed';
+        var cookie = document.cookie.split(';').filter(function (item) {
+            return item.trim().indexOf(cookieName + '=') === 0;
+        });
+
+        if (cookie.length && cookie[0].split('=')[1] === '1') {
+            $('#privacy-banner').hide();
+        }
+
+        $('#privacy-banner .close').on('click', function () {
+            var expires = new Date();
+            expires.setTime(expires.getTime() + (7 * 24 * 60 * 60 * 1000));
+            document.cookie = cookieName + '=1; expires=' + expires.toUTCString() + '; path=/; SameSite=Lax';
+        });
+    });
+    </script>
     </body>
 </html>
