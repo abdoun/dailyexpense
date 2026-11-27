@@ -1,5 +1,9 @@
 # Dailyexpense
 
+> **Demo application:** this app is for demonstration purposes only. Do not
+> enter any real or personal data (including real names, passwords, bank
+> details, card numbers, or sensitive expense notes).
+
 Dailyexpense is a Laravel application. It requires PHP 8.3 or newer and is
 configured for PHP 8.4 with Laravel 13.
 

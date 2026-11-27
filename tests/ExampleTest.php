@@ -34,6 +34,21 @@ class ExampleTest extends TestCase
             ->assertDontSee('This is an old project');
     }
 
+    public function test_demo_notice_is_shown_across_the_app(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Demo application: please do not enter any real or personal data.');
+
+        $this->get('/pages/privacy')
+            ->assertOk()
+            ->assertSee('Demo application: please do not enter any real or personal data.');
+
+        $this->get('/membership/login')
+            ->assertOk()
+            ->assertSee('Demo application: please do not enter any real or personal data.');
+    }
+
     public function test_membership_captcha_refresh_url_is_available(): void
     {
         $this->get('/membership/imgcaptcha?refresh=0.12345')

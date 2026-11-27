@@ -88,6 +88,10 @@
 			  </div>
 			</nav>
         @show
+		<div id="demo-banner" class="alert alert-warning" role="note" style="margin-bottom:0">
+			<span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span>
+			<strong>{{ trans('home.demo_notice') }}</strong>
+		</div>
 		<div id="privacy-banner" class="alert alert-info alert-dismissible" role="note" style="margin-bottom:0">
 			<button type="button" class="close" data-dismiss="alert" aria-label="{{ trans('privacy.close') }}"><span aria-hidden="true">&times;</span></button>
 			{{ trans('privacy.banner') }}

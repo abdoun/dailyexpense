@@ -10,6 +10,7 @@
 @stop
 @section('content')
 <ul>
+	<li>{{ trans('home.demo_notice') }}</li>
 	<li>{{ trans('privacy.account_data') }}</li>
 	<li>{{ trans('privacy.passwords') }}</li>
 	<li>{{ trans('privacy.cookies_sessions') }}</li>
