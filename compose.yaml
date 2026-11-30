@@ -33,9 +33,9 @@ services:
     image: mysql:8.4
     container_name: dailyexpense-db
     restart: unless-stopped
-    # Safety ceiling; tuned mysqld idles near 105 MB. Raise if you import
+    # Safety ceiling; tuned mysqld idles near 64 MB. Raise if you import
     # large dumps or need more concurrent connections.
-    mem_limit: 160M
+    mem_limit: 96M
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_USER: ${DB_USERNAME}
