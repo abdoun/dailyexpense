@@ -1,5 +1,5 @@
 
-FROM php:8.4.28-apache
+FROM php:8.4.29-apache
 
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
