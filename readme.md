@@ -52,6 +52,37 @@ For production, point the web server document root at `public_html`, set
 `APP_DEBUG=false`, generate a unique `APP_KEY`, and configure database
 credentials and writable `storage/` directories for the deployment.
 
+## Docker deployment
+
+Docker Compose reads `.env` by default, which is the local development file
+with `DB_HOST=127.0.0.1` and the local Apache URL. Use a separate environment
+file for Docker:
+
+1. Copy `.env.docker.example` to `.env.docker` and set `APP_KEY`, `APP_URL`,
+   `APP_BIND_IP`, and the database passwords.
+2. `APP_URL` must exactly match the URL opened in the browser. For example, if
+   the app is opened at `http://192.168.178.58:8081`, set
+   `APP_URL=http://192.168.178.58:8081`.
+3. To allow other devices on the LAN to connect, set `APP_BIND_IP=0.0.0.0`
+   (or the host's LAN address) and allow port 8081 in the firewall. With
+   `127.0.0.1` the port is reachable only from the Docker host itself.
+   Compose defaults to `0.0.0.0` when `APP_BIND_IP` is not set.
+4. Start the containers with the Docker environment file:
+
+   ```sh
+   docker compose --env-file .env.docker up -d --build
+   ```
+
+5. Check the result:
+
+   ```sh
+   docker compose --env-file .env.docker ps
+   curl -I http://192.168.178.58:8081/
+   ```
+
+If redirects, emails or generated links point to the wrong host, `APP_URL`
+does not match the browser URL.
+
 ## Tests
 
 Run the application tests with:

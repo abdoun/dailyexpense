@@ -1,3 +1,5 @@
+# Start with the Docker environment file, not the local development .env:
+#   docker compose --env-file .env.docker up -d --build
 services:
   app:
     build:
@@ -6,7 +8,9 @@ services:
     container_name: dailyexpense-app
     restart: unless-stopped
     ports:
-      - "${APP_BIND_IP:-127.0.0.1}:8081:80"
+      # Default to all interfaces so the app is reachable on the LAN.
+      # Set APP_BIND_IP=127.0.0.1 to restrict it to this host.
+      - "${APP_BIND_IP:-0.0.0.0}:8081:80"
     environment:
       APP_NAME: ${APP_NAME}
       APP_ENV: production
