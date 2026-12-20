@@ -68,7 +68,12 @@
 				@yield('content',trans('home.home_content'))
 			</div>
 			@section('footer')
-				<div class="col-xs-12" style="padding:0;text-align:center">Mikrobeta</div>
+				<div class="col-xs-12" style="padding:10px 0;text-align:center">
+					<a href="{{ asset('pages/privacy') }}">{{ trans('privacy.privacy_notes') }}</a>
+					&middot;
+					<a href="https://abdullah-alaswad.link/impressum" target="_blank" rel="noopener noreferrer">{{ trans('privacy.imprint') }}</a>
+					<br>Mikrobeta
+				</div>
 			@show
 		</div>
 		

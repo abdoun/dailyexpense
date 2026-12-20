@@ -39,6 +39,15 @@ The included SQL files are legacy data dumps, not Laravel migration files.
 Import one into an empty database; do not run `php artisan migrate` against an
 imported dump.
 
+Passwords are stored with bcrypt. If you use a database created from an older
+dump, widen the password column once:
+
+```sql
+ALTER TABLE users MODIFY password VARCHAR(255) NOT NULL;
+```
+
+The current dumps in `info/` already use `VARCHAR(255)`.
+
 For production, point the web server document root at `public_html`, set
 `APP_DEBUG=false`, generate a unique `APP_KEY`, and configure database
 credentials and writable `storage/` directories for the deployment.

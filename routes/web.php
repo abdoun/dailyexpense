@@ -15,6 +15,7 @@ Route::prefix('pages')->controller(homepage::class)->group(function (): void {
     Route::get('/lang/{lang?}', 'getLang');
     Route::get('/contacts', 'getContacts');
     Route::get('/privacy', 'getPrivacy');
+    Route::post('/consent', 'postConsent');
     Route::get('/imgcaptcha', 'getImgcaptcha');
 });
 

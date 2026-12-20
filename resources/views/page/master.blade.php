@@ -1,4 +1,4 @@
-<html @if($lang_default=='ar')dir="rtl" @else dir="ltr" @endif>
+<html lang="{{ $lang_default }}" @if($lang_default=='ar')dir="rtl" @else dir="ltr" @endif>
 <head>
 	<meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -92,11 +92,24 @@
 			<span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span>
 			<strong>{{ trans('home.demo_notice') }}</strong>
 		</div>
-		<div id="privacy-banner" class="alert alert-info alert-dismissible" role="note" style="margin-bottom:0">
-			<button type="button" class="close" data-dismiss="alert" aria-label="{{ trans('privacy.close') }}"><span aria-hidden="true">&times;</span></button>
-			{{ trans('privacy.banner') }}
-			<a href="{{ asset('pages/privacy') }}">{{ trans('privacy.privacy_notes') }}</a>
+		@if(!in_array($preferencesConsent, ['accepted', 'declined'], true))
+		<div id="consent-banner" class="alert alert-info" role="region" aria-label="{{ trans('privacy.privacy_settings') }}" style="margin-bottom:0">
+			<p style="margin-bottom:8px">
+				{{ trans('privacy.banner') }}
+				<a href="{{ asset('pages/privacy') }}">{{ trans('privacy.privacy_notes') }}</a>
+			</p>
+			<form method="post" action="{{ asset('pages/consent') }}" style="display:inline">
+				<input type="hidden" name="_token" value="{{ csrf_token() }}">
+				<input type="hidden" name="consent" value="accepted">
+				<button type="submit" class="btn btn-primary btn-sm">{{ trans('privacy.accept') }}</button>
+			</form>
+			<form method="post" action="{{ asset('pages/consent') }}" style="display:inline">
+				<input type="hidden" name="_token" value="{{ csrf_token() }}">
+				<input type="hidden" name="consent" value="declined">
+				<button type="submit" class="btn btn-default btn-sm">{{ trans('privacy.decline') }}</button>
+			</form>
 		</div>
+		@endif
 		
 		<div class="row" style="border:1px #f0f0f0 solid;">
         @section('header')
@@ -112,30 +125,17 @@
 				@yield('content',trans('home.home_content'))
 			</div>
 			@section('footer')
-				<div class="col-xs-12" style="padding:0;text-align:center;direction: ltr;color:#C0C0C0">Powerd by Abdullah Alaswad</div>
+				<div class="col-xs-12" style="padding:10px 0;text-align:center;direction: ltr;color:#C0C0C0">
+					<a href="{{ asset('pages/privacy') }}" style="color:#C0C0C0">{{ trans('privacy.privacy_notes') }}</a>
+					&middot;
+					<a href="https://abdullah-alaswad.link/impressum" target="_blank" rel="noopener noreferrer" style="color:#C0C0C0">{{ trans('privacy.imprint') }}</a>
+					<br>Powered by Abdullah Alaswad
+				</div>
 			@show
 		</div>
 		
     </div>
     <script src="{{ asset('/js/jquery.min.js') }}"></script>
     <script src="{{ asset('/js/bootstrap.min.js') }}"></script>
-    <script>
-    $(function () {
-        var cookieName = 'privacy_banner_dismissed';
-        var cookie = document.cookie.split(';').filter(function (item) {
-            return item.trim().indexOf(cookieName + '=') === 0;
-        });
-
-        if (cookie.length && cookie[0].split('=')[1] === '1') {
-            $('#privacy-banner').hide();
-        }
-
-        $('#privacy-banner .close').on('click', function () {
-            var expires = new Date();
-            expires.setTime(expires.getTime() + (7 * 24 * 60 * 60 * 1000));
-            document.cookie = cookieName + '=1; expires=' + expires.toUTCString() + '; path=/; SameSite=Lax';
-        });
-    });
-    </script>
     </body>
 </html>

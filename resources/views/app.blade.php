@@ -47,6 +47,12 @@
 
 	@yield('content')
 
+	<footer class="container-fluid text-center" style="padding:15px 0;color:#777">
+		<a href="{{ url('/pages/privacy') }}">{{ trans('privacy.privacy_notes') }}</a>
+		&middot;
+		<a href="https://abdullah-alaswad.link/impressum" target="_blank" rel="noopener noreferrer">{{ trans('privacy.imprint') }}</a>
+	</footer>
+
 	<script src="{{ asset('/js/jquery.min.js') }}"></script>
 	<script src="{{ asset('/js/bootstrap.min.js') }}"></script>
 </body>

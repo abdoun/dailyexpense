@@ -73,7 +73,7 @@ CREATE TABLE `users` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `email` varchar(255) NOT NULL,
   `username` varchar(50) NOT NULL,
-  `password` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `active` tinyint(1) NOT NULL DEFAULT '1',
   `notes` text,
   PRIMARY KEY (`id`)

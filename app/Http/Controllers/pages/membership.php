@@ -2,6 +2,7 @@
 use Illuminate\Support\Facades\Request;
 use Illuminate\Http\Response;
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Hash;
 use App;
 use Session;
 use DB;
@@ -17,13 +18,6 @@ class membership extends Controller {
 	public function __construct()
 	{
 		//$this->middleware('guest');
-        App::setLocale(Session::get('lang'));
-        if(Session::get('lang')=='')
-        {
-            Session::put('lang','en');
-        }
-		//Session::put('lang', 'tr');
-
 	}
 
 	/**
@@ -33,30 +27,25 @@ class membership extends Controller {
 	 */
 	public function getIndex()
 	{
-		App::setLocale(Session::get('lang'));
-		return view('page.master',['active' => 'home','lang_default'=>Session::get('lang')]);
+		return view('page.master',['active' => 'home','lang_default'=>app()->getLocale()]);
 	}
     public function getSignup($msg='')
 	{
-		App::setLocale(Session::get('lang'));
-		return view('membership.signup',['active' => 'membership_signup','lang_default'=>Session::get('lang'),'msg'=>$msg]);
+		return view('membership.signup',['active' => 'membership_signup','lang_default'=>app()->getLocale(),'msg'=>$msg]);
 	}
     public function getProfile($msg='')
 	{
-		App::setLocale(Session::get('lang'));
         if(!$this->satisfied())  return $this->getLogin();
 
-		return view('membership.profile',['active' => 'membership_profile','lang_default'=>Session::get('lang'),'msg'=>$msg]);
+		return view('membership.profile',['active' => 'membership_profile','lang_default'=>app()->getLocale(),'msg'=>$msg]);
 	}
     public function getChangepass($msg='')
 	{
-		App::setLocale(Session::get('lang'));
         if(!$this->satisfied())  return $this->getLogin();
-		return view('membership.changepass',['active' => 'membership_changepass','lang_default'=>Session::get('lang'),'msg'=>$msg]);
+		return view('membership.changepass',['active' => 'membership_changepass','lang_default'=>app()->getLocale(),'msg'=>$msg]);
 	}
     public function postChangepass()
     {
-        App::setLocale(Session::get('lang'));
         if(!$this->satisfied())  return $this->getLogin();
         $user_id=$this->satisfied();
         $input = Request::all();
@@ -74,7 +63,7 @@ class membership extends Controller {
         {
             DB::table('users')
                 ->where('id',$user_id)
-                ->update(['password'=>md5($input['password'])]);
+                ->update(['password'=>Hash::make($input['password'])]);
             $msg='reset';
             return $this->getChangepass($msg);
         }
@@ -82,12 +71,10 @@ class membership extends Controller {
     }
     public function getForgetpass($msg='')
     {
-        App::setLocale(Session::get('lang'));
-        return view('membership.forgetpass',['active' => 'membership_forgetpass','lang_default'=>Session::get('lang'),'msg'=>$msg]);
+        return view('membership.forgetpass',['active' => 'membership_forgetpass','lang_default'=>app()->getLocale(),'msg'=>$msg]);
     }
     public function postSignup()
 	{
-		App::setLocale(Session::get('lang'));
 		$input = Request::all();
 		if (empty($input['code_capthca']) || Session::get('new_string')!=$input['code_capthca'])
 		{
@@ -105,9 +92,11 @@ class membership extends Controller {
 		}
 		else
 		{
-			$result=DB::select("SELECT count(*) as c FROM users where username='".$input['username']."' or email='".$input['email']."'");
-			$result  = json_decode(json_encode($result), true);
-			if($result[0]['c']>1)
+			$exists = DB::table('users')
+				->where('username', $input['username'])
+				->orWhere('email', $input['email'])
+				->exists();
+			if($exists)
 			{
 				$msg='error_usr_already_existed';
 				return $this->getLogin($msg);
@@ -116,24 +105,22 @@ class membership extends Controller {
 			{
 			 //////// insert new user/////////////////////////
              DB::table('users')->insert(
-                    ['email' => $input['email'], 'username' => $input['username'],'password'=>md5($input['password']),'active'=>1]
+                    ['email' => $input['email'], 'username' => $input['username'],'password'=>Hash::make($input['password']),'active'=>1]
                 );
 				session()->regenerate();
 				Session::put('username', $input['username']);
 				$msg='thanks';
-				return view('membership.membership',['active' => 'membership','lang_default'=>Session::get('lang'),'msg'=>$msg]);
+				return view('membership.membership',['active' => 'membership','lang_default'=>app()->getLocale(),'msg'=>$msg]);
 			}
 			
 		}
 	}
 	public function getLogin($msg='')
 	{
-		App::setLocale(Session::get('lang'));
-		return view('membership.login',['active' => 'membership_login','lang_default'=>Session::get('lang'),'msg'=>$msg]);
+		return view('membership.login',['active' => 'membership_login','lang_default'=>app()->getLocale(),'msg'=>$msg]);
 	}
 	public function postSignin()
 	{
-		App::setLocale(Session::get('lang'));
 		$input = Request::all();
 		if (empty($input['code_capthca']) || Session::get('new_string')!=$input['code_capthca'])
 		{
@@ -147,28 +134,48 @@ class membership extends Controller {
 		}
 		else
 		{
-			$result=DB::select("SELECT count(*) as c FROM users where username='".$input['username']."' and password='".md5($input['password'])."' and active='1'");
-			$result  = json_decode(json_encode($result), true);
-			if($result[0]['c']<1)
+			$user = DB::table('users')
+				->where('username', $input['username'])
+				->where('active', 1)
+				->first();
+
+			if(!$user || !$this->passwordMatches($input['password'], $user->password))
 			{
 				$msg='error_usr_pass';
 				return $this->getLogin($msg);
 			}
 			else
 			{
+				// Upgrade legacy MD5 hashes transparently after a successful login.
+				if($this->isLegacyHash($user->password))
+				{
+					DB::table('users')->where('id', $user->id)->update(['password'=>Hash::make($input['password'])]);
+				}
 				session()->regenerate();
 				Session::put('username', $input['username']);
 				$msg='thanks';
-				return view('membership.membership',['active' => 'membership','lang_default'=>Session::get('lang'),'msg'=>$msg]);
+				return view('membership.membership',['active' => 'membership','lang_default'=>app()->getLocale(),'msg'=>$msg]);
 			}
 			
 		}
 	}
+	private function passwordMatches($password, $stored)
+	{
+		if($this->isLegacyHash($stored))
+		{
+			return hash_equals((string)$stored, md5($password));
+		}
+		return Hash::check($password, $stored);
+	}
+	private function isLegacyHash($stored)
+	{
+		$info = password_get_info((string)$stored);
+		return $info['algoName'] === 'unknown';
+	}
 	public function satisfied()
     {
-        $user_id=DB::select("select id from users where username='".Session::get('username')."'");
-        $user_id  = json_decode(json_encode($user_id), true);
-         return isset($user_id[0]['id']) ? $user_id[0]['id'] : false;
+        $user_id = DB::table('users')->where('username', Session::get('username'))->value('id');
+        return $user_id ?: false;
     }
 	public function getLogout()
 	{
@@ -179,8 +186,7 @@ class membership extends Controller {
 	}
 	public function getImgcaptcha()
 	{
-		srand((double)microtime()*1000000000); 
-		$string = md5(rand(0,999999));
+		$string = bin2hex(random_bytes(16));
 		Session::put("new_string",strtoupper( substr($string, 17, 4)));  
 		return response()->view('page.imgcaptcha',['new_string'=>Session::get('new_string')])
 			->header('Content-Type', 'image/png');

@@ -29,12 +29,6 @@ class expense extends Controller {
 	public function __construct()
 	{
 		//$this->middleware('guest');
-        App::setLocale(Session::get('lang'));
-        if(Session::get('lang')=='')
-        {
-            Session::put('lang','en');
-        }
-		//Session::put('lang', 'tr');
         $this->membership=new membership();
 	}
 
@@ -45,21 +39,20 @@ class expense extends Controller {
 	 */
 	public function getIndex()
 	{
-		App::setLocale(Session::get('lang'));
         if(!$this->membership->satisfied())  return $this->membership->getLogin();
-		return view('page.master',['active' => 'home','lang_default'=>Session::get('lang')]);
+		return view('page.master',['active' => 'home','lang_default'=>app()->getLocale()]);
 	}
-	public function getLang($lang='tr')
+	public function getLang($lang='en')
 	{
-		Session::put('lang', $lang);
-        $response = new Response;
-        //$response->withCookie(cookie()->forever('lang', $lang));
-		App::setLocale(Session::get('lang'));
-		return view('page.master',['active' => 'home','lang_default' => Session::get('lang')]);
+		$lang = in_array($lang, ['en', 'de', 'tr', 'ar'], true) ? $lang : 'en';
+		if (Request::cookie('preferences_consent') === 'accepted') {
+			Session::put('lang', $lang);
+		}
+		App::setLocale($lang);
+		return view('page.master',['active' => 'home','lang_default' => $lang]);
 	}
     public function getBudget()
     {
-        App::setLocale(Session::get('lang'));
         if(!$this->membership->satisfied())  return $this->membership->getLogin();
         $sql='';$cat='';
 		$user_id=$this->membership->satisfied();
@@ -85,11 +78,10 @@ class expense extends Controller {
                 $resu_p+=$value->qty;
             }
         }
-        return view('expense.budget',['active' => 'budget','lang_default'=>Session::get('lang'),'res'=>$res,'resu_p'=>$resu_p,'resu_n'=>$resu_n,'days'=>$bookStartDate]);
+        return view('expense.budget',['active' => 'budget','lang_default'=>app()->getLocale(),'res'=>$res,'resu_p'=>$resu_p,'resu_n'=>$resu_n,'days'=>$bookStartDate]);
     }
     public function getReport()
     {
-        App::setLocale(Session::get('lang'));
         if(!$this->membership->satisfied())  return $this->membership->getLogin();
         $sql='';$cat='';
         $user_id=$this->membership->satisfied();
@@ -112,11 +104,10 @@ class expense extends Controller {
                 $resu_p+=$value->qty;
             }
         }
-        return view('expense.report',['active' => 'budget','lang_default'=>Session::get('lang'),'res'=>$res,'resu_p'=>$resu_p,'resu_n'=>$resu_n]);
+        return view('expense.report',['active' => 'budget','lang_default'=>app()->getLocale(),'res'=>$res,'resu_p'=>$resu_p,'resu_n'=>$resu_n]);
     }
     public function getTransactions($rec=0)
     {
-        App::setLocale(Session::get('lang'));
         if(!$this->membership->satisfied())  return $this->membership->getLogin();
         $input['rec']=$rec;if($input['rec']==''){$input['rec']=0;}
 		$sql='';$cat='';
@@ -125,11 +116,10 @@ class expense extends Controller {
 		//print($sql.' '.$cat);
 		$count = DB::select('select id  from expenditure where user_id='.$user_id.$sql);
 		$results = DB::select('select expenditure.*,expenditure_category.name as name from expenditure inner join expenditure_category on expenditure_category.id=expenditure.category where expenditure.user_id='.$user_id.$cat.$sql.' order by expenditure.date_time desc'.$limit);
-		return view('expense.transactions',['active' => 'transactions','lang_default'=>Session::get('lang'),'input'=>$input,'results'=>$results,'count'=>$count]);
+		return view('expense.transactions',['active' => 'transactions','lang_default'=>app()->getLocale(),'input'=>$input,'results'=>$results,'count'=>$count]);
     }
     public function getEdittransactions($id,$msg='')
 	{
-		App::setLocale(Session::get('lang'));
         if(!$this->membership->satisfied())  return $this->membership->getLogin();
         $user_id=DB::select("select id from users where username='".Session::get('username')."'");
 		$user_id  = json_decode(json_encode($user_id), true);
@@ -156,11 +146,10 @@ class expense extends Controller {
                 'notes'=>'',
             ]];
         }
-		return view('expense.edittransactions',['lang_default'=>Session::get('lang'),'expenditure'=>$expenditure,'category'=>$category,'msg'=>$msg]);
+		return view('expense.edittransactions',['lang_default'=>app()->getLocale(),'expenditure'=>$expenditure,'category'=>$category,'msg'=>$msg]);
 	}
 	public function getCategories($name='',$rec=0)
 	{
-		App::setLocale(Session::get('lang'));
         if(!$this->membership->satisfied())  return $this->membership->getLogin();
         //$input = Request::all();
 		$input['name']=$name;if($input['name']==''){$input['name']=0;}
@@ -171,11 +160,10 @@ class expense extends Controller {
 		//print($sql.' '.$cat);
 		$count = DB::select('select expenditure_category.id  from expenditure_category where user_id='.$user_id.$sql);
 		$results = DB::select('select expenditure_category.id as id,expenditure_category.name as name,expenditure_category.notes as notes from expenditure_category where user_id='.$user_id.$cat.$sql.' order by expenditure_category.id asc'.$limit);
-		return view('expense.categories',['active' => 'categories','lang_default'=>Session::get('lang'),'input'=>$input,'results'=>$results,'count'=>$count,'name'=>$name]);
+		return view('expense.categories',['active' => 'categories','lang_default'=>app()->getLocale(),'input'=>$input,'results'=>$results,'count'=>$count,'name'=>$name]);
 	}
     public function getEditcategories($id,$msg='')
 	{
-		App::setLocale(Session::get('lang'));
         if(!$this->membership->satisfied())  return $this->membership->getLogin();
         if($id!='new')
         {
@@ -187,7 +175,7 @@ class expense extends Controller {
         {
             $category=null;
         }
-		return view('expense.editcategories',['lang_default'=>Session::get('lang'),'category'=>$category,'msg'=>$msg]);
+		return view('expense.editcategories',['lang_default'=>app()->getLocale(),'category'=>$category,'msg'=>$msg]);
 	}
     public function getDelcategory($id)
     {
@@ -200,7 +188,6 @@ class expense extends Controller {
     }
     public function postEditcategories()
 	{
-		App::setLocale(Session::get('lang'));
         if(!$this->membership->satisfied())  return $this->membership->getLogin();
 		$input = Request::all();
 		if(empty($input['name']))
@@ -235,7 +222,6 @@ class expense extends Controller {
 	}
     public function postEdittansactions()
 	{
-		App::setLocale(Session::get('lang'));
         if(!$this->membership->satisfied())  return $this->membership->getLogin();
 		$input = Request::all();
         if(empty($input['id'])){$input['id']='new';}

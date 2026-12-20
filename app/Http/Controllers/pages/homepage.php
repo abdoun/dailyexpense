@@ -26,13 +26,6 @@ class homepage extends Controller {
 	public function __construct()
 	{
 		//$this->middleware('guest');
-        App::setLocale(Session::get('lang'));
-        if(Session::get('lang')=='')
-        {
-            
-            Session::put('lang','en');
-        }
-		//Session::put('lang', 'tr');
 	}
 
 	/**
@@ -42,31 +35,39 @@ class homepage extends Controller {
 	 */
 	public function getIndex()
 	{
-		App::setLocale(Session::get('lang'));
-		return view('page.master',['active' => 'home','lang_default'=>Session::get('lang'),'showHomeNotice'=>true]);
+		return view('page.master',['active' => 'home','lang_default'=>app()->getLocale(),'showHomeNotice'=>true]);
 	}
 	public function getLang($lang='en')
 	{
-		Session::put('lang', $lang);
-        //$response = new Response;
-        //$response->withCookie(cookie()->forever('lang', $lang));
-		App::setLocale(Session::get('lang'));
-		return view('page.master',['active' => 'home','lang_default' => Session::get('lang')]);
+		$lang = in_array($lang, ['en', 'de', 'tr', 'ar'], true) ? $lang : 'en';
+		if (Request::cookie('preferences_consent') === 'accepted') {
+			Session::put('lang', $lang);
+		}
+		App::setLocale($lang);
+		return view('page.master',['active' => 'home','lang_default' => $lang]);
+	}
+	public function postConsent()
+	{
+		$choice = Request::input('consent') === 'accepted' ? 'accepted' : 'declined';
+		if ($choice === 'accepted') {
+			Session::put('lang', app()->getLocale());
+		} else {
+			Session::forget('lang');
+		}
+		$cookie = cookie('preferences_consent', $choice, 60 * 24 * 180, '/', null, Request::isSecure(), true, false, 'lax');
+		return redirect()->back()->withCookie($cookie);
 	}
 	public function getContacts()
 	{
-		App::setLocale(Session::get('lang'));
-		return view('page.contacts',['active' => 'contacts','lang_default'=>Session::get('lang')]);
+		return view('page.contacts',['active' => 'contacts','lang_default'=>app()->getLocale()]);
 	}
     public function getPrivacy()
 	{
-		App::setLocale(Session::get('lang'));
-		return view('page.privacy',['active' => 'privacy','lang_default'=>Session::get('lang')]);
+		return view('page.privacy',['active' => 'privacy','lang_default'=>app()->getLocale()]);
 	}
 	public function getImgcaptcha()
 	{
-		srand((double)microtime()*1000000000); 
-		$string = md5(rand(0,999999));
+		$string = bin2hex(random_bytes(16));
 		Session::put("new_string",strtoupper( substr($string, 17, 4)));  
 		return response()->view('page.imgcaptcha',['new_string'=>Session::get('new_string')])
 			->header('Content-Type', 'image/png');
