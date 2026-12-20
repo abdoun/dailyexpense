@@ -2,6 +2,7 @@
 use Illuminate\Support\Facades\Request;
 use Illuminate\Http\Response;
 use App\Http\Controllers\Controller;
+use App\Services\UserDataEraser;
 use Illuminate\Support\Facades\Hash;
 use App;
 use Session;
@@ -68,6 +69,35 @@ class membership extends Controller {
             return $this->getChangepass($msg);
         }
 
+    }
+    public function getDeleteAccount($msg='')
+    {
+        if(!$this->satisfied())  return $this->getLogin();
+        return view('membership.deleteaccount',['active' => 'membership_profile','lang_default'=>app()->getLocale(),'msg'=>$msg]);
+    }
+    public function postDeleteAccount()
+    {
+        $user_id = $this->satisfied();
+        if(!$user_id)  return $this->getLogin();
+
+        $input = Request::all();
+        $user = DB::table('users')->where('id', $user_id)->first();
+
+        if(empty($input['password']) || !$user || !$this->passwordMatches($input['password'], $user->password))
+        {
+            return $this->getDeleteAccount('delete_error_password');
+        }
+        if(empty($input['confirm']))
+        {
+            return $this->getDeleteAccount('delete_error_confirm');
+        }
+
+        (new UserDataEraser())->erase($user);
+
+        session()->invalidate();
+        session()->regenerateToken();
+
+        return $this->getLogin('delete_success');
     }
     public function getForgetpass($msg='')
     {

@@ -41,7 +41,7 @@ return [
 	"third_country_text" => "Verileri kasıtlı olarak AB/AEA dışındaki üçüncü ülkelere aktarmıyoruz. Bir hizmet sağlayıcı verileri AB/AEA dışında işlerse, aktarım bir yeterlilik kararına veya istisna geçerli olmadıkça GDPR md. 46 kapsamındaki standart sözleşme maddelerine dayanır.",
 
 	"retention" => "Saklama süresi",
-	"retention_text" => "Hesap ve gider verileri, siz silene veya hesabınızı silene kadar saklanır; yasal saklama yükümlülükleri saklıdır. Oturum verileri 120 dakika işlem yapılmaması halinde veya çıkışta sona erer. Rıza çerezi 180 gün saklanır. Sunucu günlükleri normalde 30 gün içinde silinir; bir güvenlik olayının incelenmesi için daha uzun süre gerekliyse saklanabilir. Yedekler sınırlı bir süre sonra silinir.",
+	"retention_text" => "Hesap ve gider verileri, siz silene veya hesabınızı silene kadar saklanır; yasal saklama yükümlülükleri saklıdır. Oturum verileri 120 dakika işlem yapılmaması halinde veya çıkışta sona erer. Rıza çerezi 180 gün saklanır. Sunucu günlükleri normalde 30 gün içinde silinir; bir güvenlik olayının incelenmesi için daha uzun süre gerekliyse saklanabilir. Yedekler sınırlı bir süre sonra silinir. Hesabınızı ve ilgili verileri profilinizden kalıcı olarak silebilirsiniz; uygulama günlüklerindeki tanımlanabilir kayıtlar bu sırada mümkün olduğunca kapatılır.",
 
 	"your_rights" => "Haklarınız",
 	"rights_text" => "Bilgi alma (GDPR md. 15), düzeltme (md. 16), silme (md. 17), işlemenin kısıtlanması (md. 18), veri taşınabilirliği (md. 20) ve meşru menfaate dayalı işlemeye itiraz (md. 21) haklarına sahipsiniz. Rızanızı her zaman geri çekebilirsiniz (md. 7/3); bu, geri çekmeden önceki işlemenin hukukiliğini etkilemez.",

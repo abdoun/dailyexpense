@@ -26,6 +26,8 @@ Route::prefix('membership')->controller(membership::class)->group(function (): v
     Route::get('/profile/{msg?}', 'getProfile');
     Route::get('/changepass/{msg?}', 'getChangepass');
     Route::post('/changepass', 'postChangepass');
+    Route::get('/delete/{msg?}', 'getDeleteAccount');
+    Route::post('/delete', 'postDeleteAccount');
     Route::get('/forgetpass/{msg?}', 'getForgetpass');
     Route::get('/login/{msg?}', 'getLogin');
     Route::post('/signin', 'postSignin');

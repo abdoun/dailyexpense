@@ -41,7 +41,7 @@ return [
 	"third_country_text" => "We do not intentionally transfer data to third countries outside the EU/EEA. If a service provider processes data outside the EU/EEA, the transfer is based on an adequacy decision or on standard contractual clauses under Art. 46 GDPR, unless an exception applies.",
 
 	"retention" => "Retention",
-	"retention_text" => "Account and expense data are kept until you delete them or delete your account, unless legal retention duties apply. Session data expires after 120 minutes of inactivity or on logout. The consent cookie is kept for 180 days. Server logs are normally deleted within 30 days, unless they are needed longer to investigate a security incident. Backups are deleted after a limited period.",
+	"retention_text" => "Account and expense data are kept until you delete them or delete your account, unless legal retention duties apply. Session data expires after 120 minutes of inactivity or on logout. The consent cookie is kept for 180 days. Server logs are normally deleted within 30 days, unless they are needed longer to investigate a security incident. Backups are deleted after a limited period. You can permanently delete your account and associated data in your profile; identifiable entries in application logs are then redacted on a best-effort basis.",
 
 	"your_rights" => "Your rights",
 	"rights_text" => "You have the right to access (Art. 15 GDPR), rectification (Art. 16), erasure (Art. 17), restriction of processing (Art. 18), data portability (Art. 20) and objection to processing based on legitimate interests (Art. 21). You can withdraw consent at any time (Art. 7(3)) without affecting the lawfulness of processing before withdrawal.",
