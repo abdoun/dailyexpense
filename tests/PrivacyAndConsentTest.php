@@ -28,9 +28,17 @@ class PrivacyAndConsentTest extends TestCase
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('consent-banner', false)
+            ->assertSee('id="consent-banner"', false)
+            ->assertSee('aria-modal="true"', false)
             ->assertSee('Accept')
             ->assertSee('Decline');
+    }
+
+    public function test_privacy_page_is_readable_without_accepting_consent(): void
+    {
+        $this->get('/pages/privacy')
+            ->assertOk()
+            ->assertDontSee('aria-modal="true"', false);
     }
 
     public function test_consent_banner_is_hidden_after_a_decision(): void
@@ -38,7 +46,7 @@ class PrivacyAndConsentTest extends TestCase
         $this->withCookie('preferences_consent', 'declined')
             ->get('/')
             ->assertOk()
-            ->assertDontSee('consent-banner', false);
+            ->assertDontSee('id="consent-banner"', false);
     }
 
     public function test_consent_choice_is_stored_in_a_cookie(): void
@@ -58,6 +66,18 @@ class PrivacyAndConsentTest extends TestCase
             ->assertOk()
             ->assertSee('Privacy Policy')
             ->assertDontSee('Datenschutzerklärung');
+    }
+
+    public function test_language_selection_is_preserved_in_links_without_consent(): void
+    {
+        $this->get('/pages/lang/ar')
+            ->assertOk()
+            ->assertSee('سياسة الخصوصية')
+            ->assertSee('lang=ar', false);
+
+        $this->get('/pages/privacy?lang=ar')
+            ->assertOk()
+            ->assertSee('سياسة الخصوصية');
     }
 
     public function test_language_is_persisted_with_consent(): void

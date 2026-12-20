@@ -1,3 +1,4 @@
+@php($showConsent = !in_array($preferencesConsent ?? null, ['accepted', 'declined'], true) && !request()->is('pages/privacy'))
 <html lang="{{ $lang_default }}" @if($lang_default=='ar')dir="rtl" @else dir="ltr" @endif>
 <head>
 	<meta charset="utf-8">
@@ -9,8 +10,47 @@
     <!-- Bootstrap -->
 	<link rel="stylesheet" href="{{ asset('/css/app.css') }}">
 	<link rel="stylesheet" href="{{ asset('/css/bootstrap-theme.min.css') }}">
+	<style>
+	.consent-backdrop {
+		position: fixed;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		background: rgba(0, 0, 0, .5);
+		z-index: 1050;
+	}
+	.consent-modal {
+		position: fixed;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 1051;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 15px;
+		overflow-y: auto;
+	}
+	.consent-dialog {
+		background: #fff;
+		border-radius: 4px;
+		box-shadow: 0 8px 30px rgba(0, 0, 0, .3);
+		max-width: 560px;
+		width: 100%;
+		padding: 20px 22px;
+	}
+	.consent-dialog h3 { margin-top: 0; }
+	.consent-actions { margin-top: 15px; }
+	.consent-actions form { display: inline; margin-right: 10px; }
+	body.has-consent { overflow: hidden; }
+	@media (max-width: 767px) {
+		.consent-modal { align-items: flex-start; }
+	}
+	</style>
 </head>
-    <body>
+    <body class="@if($showConsent) has-consent @endif">
 	<div class="container" style="border:1px #f0f0f0 solid;">
 	
 	
@@ -92,25 +132,6 @@
 			<span class="glyphicon glyphicon-info-sign" aria-hidden="true"></span>
 			<strong>{{ trans('home.demo_notice') }}</strong>
 		</div>
-		@if(!in_array($preferencesConsent, ['accepted', 'declined'], true))
-		<div id="consent-banner" class="alert alert-info" role="region" aria-label="{{ trans('privacy.privacy_settings') }}" style="margin-bottom:0">
-			<p style="margin-bottom:8px">
-				{{ trans('privacy.banner') }}
-				<a href="{{ asset('pages/privacy') }}">{{ trans('privacy.privacy_notes') }}</a>
-			</p>
-			<form method="post" action="{{ asset('pages/consent') }}" style="display:inline">
-				<input type="hidden" name="_token" value="{{ csrf_token() }}">
-				<input type="hidden" name="consent" value="accepted">
-				<button type="submit" class="btn btn-primary btn-sm">{{ trans('privacy.accept') }}</button>
-			</form>
-			<form method="post" action="{{ asset('pages/consent') }}" style="display:inline">
-				<input type="hidden" name="_token" value="{{ csrf_token() }}">
-				<input type="hidden" name="consent" value="declined">
-				<button type="submit" class="btn btn-default btn-sm">{{ trans('privacy.decline') }}</button>
-			</form>
-		</div>
-		@endif
-		
 		<div class="row" style="border:1px #f0f0f0 solid;">
         @section('header')
             <div class="col-xs-12 hidden-xs" style="padding:0"><img src="{{ asset('assets/images/ust1.jpg') }}" class="img-responsive" /> </div>
@@ -135,6 +156,28 @@
 		</div>
 		
     </div>
+	@if($showConsent)
+	<div class="consent-backdrop" aria-hidden="true"></div>
+	<div id="consent-banner" class="consent-modal" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+		<div class="consent-dialog">
+			<h3 id="consent-title">{{ trans('privacy.privacy_settings') }}</h3>
+			<p>{{ trans('privacy.banner') }}</p>
+			<p><a href="{{ asset('pages/privacy') }}" target="_blank" rel="noopener noreferrer">{{ trans('privacy.privacy_notes') }}</a></p>
+			<div class="consent-actions">
+				<form method="post" action="{{ asset('pages/consent') }}">
+					<input type="hidden" name="_token" value="{{ csrf_token() }}">
+					<input type="hidden" name="consent" value="accepted">
+					<button type="submit" class="btn btn-primary" autofocus>{{ trans('privacy.accept') }}</button>
+				</form>
+				<form method="post" action="{{ asset('pages/consent') }}">
+					<input type="hidden" name="_token" value="{{ csrf_token() }}">
+					<input type="hidden" name="consent" value="declined">
+					<button type="submit" class="btn btn-default">{{ trans('privacy.decline') }}</button>
+				</form>
+			</div>
+		</div>
+	</div>
+	@endif
     <script src="{{ asset('/js/jquery.min.js') }}"></script>
     <script src="{{ asset('/js/bootstrap.min.js') }}"></script>
     </body>
